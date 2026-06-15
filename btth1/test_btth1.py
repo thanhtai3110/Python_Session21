@@ -1,36 +1,32 @@
 import pytest
+import btth1
 
-from btth1 import (
-    Wallet,
-    InvalidAmountError,
-    InsufficientBalanceError
-)
+
+def setup_function():
+    btth1.balance = 0
 
 
 def test_deposit_success():
-    wallet = Wallet()
 
-    wallet.deposit(100000)
+    btth1.deposit(100000)
 
-    assert wallet.balance == 100000
+    assert btth1.balance == 100000
 
 
 def test_transfer_insufficient_balance():
-    wallet = Wallet()
 
     with pytest.raises(
-        InsufficientBalanceError
+        btth1.InsufficientBalanceError
     ):
-        wallet.transfer(
+        btth1.transfer(
             "0987654321",
             100000
         )
 
 
 def test_invalid_amount():
-    wallet = Wallet()
 
     with pytest.raises(
-        InvalidAmountError
+        btth1.InvalidAmountError
     ):
-        wallet.deposit(-1000)
+        btth1.deposit(-1000)

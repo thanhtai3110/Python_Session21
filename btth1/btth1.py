@@ -1,5 +1,3 @@
-# wallet.py
-
 import logging
 import re
 
@@ -9,74 +7,69 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
+balance = 0
+
 
 class InvalidAmountError(Exception):
-    """Raised when amount is less than or equal to zero."""
+    pass
 
 
 class InsufficientBalanceError(Exception):
-    """Raised when balance is insufficient."""
+    pass
 
 
-class Wallet:
-    """Wallet class."""
+def deposit(amount):
+    global balance
 
-    def __init__(self):
-        self.balance = 0
+    if amount <= 0:
+        raise InvalidAmountError(amount)
 
-    def deposit(self, amount):
-        """Deposit money."""
+    balance += amount
 
-        if amount <= 0:
-            raise InvalidAmountError(amount)
+    logging.info(
+        "Deposit successful: +%s VND. Current Balance: %s",
+        amount,
+        balance
+    )
 
-        self.balance += amount
 
-        logging.info(
-            "Deposit successful: +%s VND. Current Balance: %s",
+def transfer(phone, amount):
+    global balance
+
+    if amount <= 0:
+        raise InvalidAmountError(amount)
+
+    if amount > balance:
+        raise InsufficientBalanceError(amount)
+
+    if amount >= 10000000:
+        logging.warning(
+            "High value transaction detected: %s VND to %s",
             amount,
-            self.balance
+            phone
         )
 
-    def transfer(self, phone, amount):
-        """Transfer money."""
+    balance -= amount
 
-        if amount <= 0:
-            raise InvalidAmountError(amount)
+    logging.info(
+        "Transfer successful: -%s VND to %s. Current Balance: %s",
+        amount,
+        phone,
+        balance
+    )
 
-        if amount > self.balance:
-            raise InsufficientBalanceError(amount)
 
-        if amount >= 10_000_000:
-            logging.warning(
-                "High value transaction detected: %s VND to %s",
-                amount,
-                phone
-            )
+def get_balance():
 
-        self.balance -= amount
+    logging.info(
+        "Balance checked. Current Balance: %s",
+        balance
+    )
 
-        logging.info(
-            "Transfer successful: -%s VND to %s. "
-            "Current Balance: %s",
-            amount,
-            phone,
-            self.balance
-        )
-
-    def get_balance(self):
-        """Return current balance."""
-
-        logging.info(
-            "Balance checked. Current Balance: %s",
-            self.balance
-        )
-
-        return self.balance
+    return balance
 
 
 def validate_phone(phone):
-    """Validate phone number."""
 
     return bool(
         re.fullmatch(r"\d{10}", phone)
@@ -84,7 +77,6 @@ def validate_phone(phone):
 
 
 def display_menu():
-    """Display menu."""
 
     print("\n========== VÍ MOMO GIẢ LẬP ==========")
     print("1. Nạp tiền vào ví")
@@ -94,162 +86,157 @@ def display_menu():
     print("=====================================")
 
 
-def deposit_menu(wallet):
-    """Deposit workflow."""
+while True:
 
-    print("\n--- NẠP TIỀN VÀO VÍ ---")
+    display_menu()
 
-    try:
-        amount = int(
-            input("Nhập số tiền cần nạp: ")
-        )
-
-        wallet.deposit(amount)
-
-        print(
-            f"\nNạp tiền thành công: +{amount:,} VND"
-        )
-
-        print(
-            f"Số dư hiện tại: {wallet.balance:,} VND"
-        )
-
-    except ValueError:
-        logging.error(
-            "ValueError: Invalid numeric input for deposit."
-        )
-
-        print(
-            "Lỗi: Vui lòng nhập số tiền hợp lệ."
-        )
-
-    except InvalidAmountError as error:
-        logging.error(
-            "InvalidAmountError: Attempted to process %s VND.",
-            error
-        )
-
-        print(
-            "Lỗi: Số tiền giao dịch phải lớn hơn 0."
-        )
-
-
-def transfer_menu(wallet):
-    """Transfer workflow."""
-
-    print("\n--- CHUYỂN TIỀN ---")
-
-    phone = input(
-        "Nhập số điện thoại người nhận: "
+    choice = input(
+        "Chọn chức năng (1-4): "
     )
 
-    if not validate_phone(phone):
-        print("Số điện thoại không hợp lệ.")
-        return
+    if choice == "1":
 
-    try:
-        amount = int(
-            input("Nhập số tiền cần chuyển: ")
-        )
+        print("\n--- NẠP TIỀN VÀO VÍ ---")
 
-        wallet.transfer(
-            phone,
-            amount
-        )
+        while True:
 
-        print(
-            f"\nChuyển tiền thành công tới số điện thoại {phone}."
-        )
+            try:
 
-        print(
-            f"Số tiền đã chuyển: {amount:,} VND"
-        )
+                amount = int(
+                    input("Nhập số tiền cần nạp: ")
+                )
 
-        print(
-            f"Số dư còn lại: {wallet.balance:,} VND"
-        )
+                deposit(amount)
 
-    except ValueError:
-        logging.error(
-            "ValueError: Invalid numeric input for transfer."
-        )
-
-        print(
-            "Lỗi: Vui lòng nhập số tiền hợp lệ."
-        )
-
-    except InvalidAmountError as error:
-        logging.error(
-            "InvalidAmountError: Attempted to process %s VND.",
-            error
-        )
-
-        print(
-            "Lỗi: Số tiền giao dịch phải lớn hơn 0."
-        )
-
-    except InsufficientBalanceError as error:
-        logging.error(
-            "InsufficientBalanceError: Attempted to transfer "
-            "%s VND with balance %s VND.",
-            error,
-            wallet.balance
-        )
-
-        print(
-            "Giao dịch thất bại: Số dư của bạn không đủ."
-        )
-
-
-def balance_menu(wallet):
-    """Display balance."""
-
-    print("\n--- SỐ DƯ VÍ MOMO ---")
-
-    print(
-        f"Số dư hiện tại: "
-        f"{wallet.get_balance():,} VND"
-    )
-
-
-def main():
-    """Main program."""
-
-    wallet = Wallet()
-
-    while True:
-        display_menu()
-
-        choice = input(
-            "Chọn chức năng (1-4): "
-        )
-
-        match choice:
-            case "1":
-                deposit_menu(wallet)
-
-            case "2":
-                transfer_menu(wallet)
-
-            case "3":
-                balance_menu(wallet)
-
-            case "4":
-                logging.info(
-                    "System shutdown"
+                print(
+                    f"\nNạp tiền thành công: +{amount:,} VND"
                 )
 
                 print(
-                    "Cảm ơn bạn đã sử dụng dịch vụ."
+                    f"Số dư hiện tại: {balance:,} VND"
                 )
 
                 break
 
-            case _:
-                print(
-                    "Lựa chọn không hợp lệ."
+            except ValueError:
+
+                logging.error(
+                    "ValueError: Invalid numeric input for deposit."
                 )
 
+                print(
+                    "Lỗi: Vui lòng nhập số tiền hợp lệ."
+                )
 
-if __name__ == "__main__":
-    main()
+            except InvalidAmountError as error:
+
+                logging.error(
+                    "InvalidAmountError: Attempted to process %s VND.",
+                    error
+                )
+
+                print(
+                    "Lỗi: Số tiền giao dịch phải lớn hơn 0."
+                )
+
+                break
+
+    elif choice == "2":
+
+        print("\n--- CHUYỂN TIỀN ---")
+
+        phone = input(
+            "Nhập số điện thoại người nhận: "
+        )
+
+        if not validate_phone(phone):
+
+            print(
+                "Số điện thoại không hợp lệ."
+            )
+
+            continue
+
+        try:
+
+            amount = int(
+                input("Nhập số tiền cần chuyển: ")
+            )
+
+            transfer(phone, amount)
+
+            print(
+                f"\nChuyển tiền thành công tới số điện thoại {phone}."
+            )
+
+            print(
+                f"Số tiền đã chuyển: {amount:,} VND"
+            )
+
+            print(
+                f"Số dư còn lại: {balance:,} VND"
+            )
+
+        except ValueError:
+
+            logging.error(
+                "ValueError: Invalid numeric input for transfer."
+            )
+
+            print(
+                "Lỗi: Vui lòng nhập số tiền hợp lệ."
+            )
+
+        except InvalidAmountError as error:
+
+            logging.error(
+                "InvalidAmountError: Attempted to process %s VND.",
+                error
+            )
+
+            print(
+                "Lỗi: Số tiền giao dịch phải lớn hơn 0."
+            )
+
+        except InsufficientBalanceError as error:
+
+            logging.error(
+                "InsufficientBalanceError: Attempted to transfer "
+                "%s VND with balance %s VND.",
+                error,
+                balance
+            )
+
+            print(
+                "Giao dịch thất bại: Số dư của bạn không đủ."
+            )
+
+            print(
+                f"Số dư hiện tại: {balance:,} VND"
+            )
+
+    elif choice == "3":
+
+        print("\n--- SỐ DƯ VÍ MOMO ---")
+
+        print(
+            f"Số dư hiện tại: {get_balance():,} VND"
+        )
+
+    elif choice == "4":
+
+        logging.info(
+            "System shutdown"
+        )
+
+        print(
+            "Cảm ơn bạn đã sử dụng dịch vụ."
+        )
+
+        break
+
+    else:
+
+        print(
+            "Lựa chọn không hợp lệ."
+        )
