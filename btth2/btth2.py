@@ -1,36 +1,27 @@
 import logging
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+from pos_logic import (
+    DRINK_MENU,
+    add_to_order,
+    calculate_total,
+    ItemNotFoundError,
+    InvalidQuantityError
 )
 
-DRINK_MENU = {
-    "P1": {
-        "name": "Phin Sữa Đá",
-        "price": 35000
-    },
-    "F1": {
-        "name": "Freeze Trà Xanh",
-        "price": 55000
-    },
-    "T1": {
-        "name": "Trà Sen Vàng",
-        "price": 45000
-    }
-}
-
-
-class ItemNotFoundError(Exception):
-    """Drink code does not exist."""
-
-
-class InvalidQuantityError(Exception):
-    """Quantity must be greater than 0."""
+logging.basicConfig(
+    level=logging.INFO,
+    format=(
+        "%(asctime)s - "
+        "%(levelname)s - "
+        "%(message)s"
+    )
+)
 
 
 def display_menu():
-    """Display main menu."""
+    """
+    Display main menu.
+    """
 
     print("\n========== HIGHLANDS MINI POS ==========")
     print("1. Xem thực đơn")
@@ -42,9 +33,13 @@ def display_menu():
 
 
 def view_drink_menu():
-    """Display drink menu."""
+    """
+    Display menu.
+    """
 
-    print("\n--- THỰC ĐƠN HIGHLANDS COFFEE ---")
+    print(
+        "\n--- THỰC ĐƠN HIGHLANDS COFFEE ---"
+    )
 
     for code, item in DRINK_MENU.items():
         print(
@@ -54,62 +49,27 @@ def view_drink_menu():
         )
 
 
-def add_to_order(current_order, drink_code, quantity):
-    """
-    Add item to current order.
-    """
-
-    drink_code = drink_code.strip().upper()
-
-    if drink_code not in DRINK_MENU:
-        raise ItemNotFoundError(drink_code)
-
-    if quantity <= 0:
-        raise InvalidQuantityError(quantity)
-
-    current_order.append({
-        "code": drink_code,
-        "quantity": quantity
-    })
-
-    logging.info(
-        "Added %s of %s to order",
-        quantity,
-        drink_code
-    )
-
-
-def calculate_total(current_order):
-    """
-    Calculate total amount.
-    """
-
-    total = 0
-
-    for item in current_order:
-        price = DRINK_MENU[item["code"]]["price"]
-        total += price * item["quantity"]
-
-    return total
-
-
 def view_order(current_order):
     """
-    Display current order.
+    Display order.
     """
 
     if not current_order:
         print(
             "Giỏ hàng trống, "
-            "vui lòng chọn món (Chức năng 2)."
+            "vui lòng chọn món "
+            "(Chức năng 2)."
         )
         return
 
-    print("\n--- GIỎ HÀNG HIỆN TẠI ---")
+    print(
+        "\n--- GIỎ HÀNG HIỆN TẠI ---"
+    )
 
     print(
-        "Mã SP | Tên đồ uống | "
-        "Đơn giá | Số lượng | Thành tiền"
+        "Mã SP | Tên đồ uống"
+        " | Đơn giá | "
+        "Số lượng | Thành tiền"
     )
 
     print("-" * 70)
@@ -120,7 +80,9 @@ def view_order(current_order):
 
         drink = DRINK_MENU[code]
 
-        subtotal = drink["price"] * quantity
+        subtotal = (
+            drink["price"] * quantity
+        )
 
         print(
             f"{code:<5} | "
@@ -132,27 +94,35 @@ def view_order(current_order):
 
     print("-" * 70)
 
+    total = calculate_total(
+        current_order
+    )
+
     print(
         f"Tổng tiền cần thanh toán: "
-        f"{calculate_total(current_order):,} VNĐ"
+        f"{total:,} VNĐ"
     )
 
 
 def checkout(current_order):
     """
-    Checkout current order.
+    Checkout order.
     """
 
     if not current_order:
         print(
             "Giỏ hàng trống, "
-            "vui lòng chọn món (Chức năng 2)."
+            "vui lòng chọn món "
+            "(Chức năng 2)."
         )
         return
 
-    total = calculate_total(current_order)
+    total = calculate_total(
+        current_order
+    )
 
     print("\n--- THANH TOÁN ---")
+
     print(
         f"Tổng tiền cần thanh toán: "
         f"{total:,} VNĐ"
@@ -164,20 +134,25 @@ def checkout(current_order):
     ).lower()
 
     if confirm == "y":
-        logging.info("Checkout successful")
-
-        print("Thanh toán thành công.")
+        logging.info(
+            "Checkout successful"
+        )
 
         current_order.clear()
 
         print(
-            "Giỏ hàng đã được làm trống."
+            "Thanh toán thành công."
+        )
+
+        print(
+            "Giỏ hàng đã được "
+            "làm trống."
         )
 
     elif confirm == "n":
         print(
-            "Đã hủy thao tác thanh toán. "
-            "Quay lại menu chính."
+            "Đã hủy thao tác "
+            "thanh toán."
         )
 
     else:
@@ -189,10 +164,12 @@ def checkout(current_order):
 
 def add_item_menu(current_order):
     """
-    Input workflow for adding item.
+    Add item workflow.
     """
 
-    print("\n--- THÊM MÓN VÀO GIỎ ---")
+    print(
+        "\n--- THÊM MÓN VÀO GIỎ ---"
+    )
 
     try:
         drink_code = input(
@@ -209,7 +186,11 @@ def add_item_menu(current_order):
             quantity
         )
 
-        code = drink_code.strip().upper()
+        code = (
+            drink_code
+            .strip()
+            .upper()
+        )
 
         print(
             f"Đã thêm {quantity} x "
@@ -219,7 +200,8 @@ def add_item_menu(current_order):
 
     except ValueError:
         logging.error(
-            "ValueError - Invalid quantity input"
+            "ValueError - "
+            "Invalid quantity input"
         )
 
         print(
@@ -229,18 +211,21 @@ def add_item_menu(current_order):
 
     except ItemNotFoundError as error:
         logging.warning(
-            "ItemNotFoundError - Code: %s",
+            "ItemNotFoundError "
+            "- Code: %s",
             error
         )
 
         print(
             "Mã đồ uống không hợp lệ, "
-            "vui lòng kiểm tra lại thực đơn!"
+            "vui lòng kiểm tra lại "
+            "thực đơn!"
         )
 
     except InvalidQuantityError as error:
         logging.warning(
-            "InvalidQuantityError - Quantity: %s",
+            "InvalidQuantityError "
+            "- Quantity: %s",
             error
         )
 
@@ -268,13 +253,19 @@ def main():
                 view_drink_menu()
 
             case "2":
-                add_item_menu(current_order)
+                add_item_menu(
+                    current_order
+                )
 
             case "3":
-                view_order(current_order)
+                view_order(
+                    current_order
+                )
 
             case "4":
-                checkout(current_order)
+                checkout(
+                    current_order
+                )
 
             case "5":
                 logging.info(
